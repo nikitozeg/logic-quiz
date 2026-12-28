@@ -144,12 +144,13 @@
     color: var(--error-text);
   }
   .options.with-schemes { display: grid; grid-template-columns: 1fr 1fr; }
-  .with-schemes .option-btn { display: flex; flex-direction: column; gap: 10px; }
+  .with-schemes .option-btn { padding: 10px; }
+  .with-schemes .option-btn.correct, .with-schemes .option-btn.wrong { border-width: 3px; padding: 8.5px; }
   .scheme { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; }
+  .correct .scheme, .wrong .scheme { background: transparent; }
   .scheme text { font-size: 14px; font-weight: 600; fill: var(--text); }
   @media (max-width: 560px) {
     .options.with-schemes { grid-template-columns: 1fr; }
-    .with-schemes .option-btn { padding: 10px; }
   }
   .actions-row {
     margin-top: 12px;
@@ -487,8 +488,8 @@ function renderQuiz() {
 
     const schemes = window.QUIZ_SCHEMES && window.QUIZ_SCHEMES[q.schemes];
     const optionsHtml = q.options.map((opt, oIdx) => `
-      <button class="option-btn" data-q="${qIdx}" data-o="${oIdx}" onclick="selectOption(${qIdx}, ${oIdx}, this)">
-        ${schemes ? window.schemeSvg(schemes.options[oIdx], schemes.concepts) : ''}<span>${opt}</span>
+      <button class="option-btn" data-q="${qIdx}" data-o="${oIdx}" onclick="selectOption(${qIdx}, ${oIdx}, this)"${schemes ? ` aria-label="${opt}"` : ''}>
+        ${schemes ? window.schemeSvg(schemes.options[oIdx], schemes.concepts) : opt}
       </button>
     `).join('');
 

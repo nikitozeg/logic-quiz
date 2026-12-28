@@ -33,13 +33,11 @@
     twoInside: (a, b, c) => [right(a, 86, 90, 82, -45, 26), right(b, 86, 56, 30, 0, 72), right(c, 86, 124, 30, 0, 124)],
     // b и c внутри a и пересекаются
     crossInside: (a, b, c) => [right(a, 86, 90, 82, -45, 26), right(b, 86, 66, 34, -20, 72), right(c, 86, 114, 34, 20, 124)],
-    // b внутри a
-    oneInside: (a, b) => [right(a, 86, 90, 82, -45, 26), right(b, 86, 100, 40, 0, 100)],
     // все круги совпадают: цвета контура чередуются
     same: (a, b, c) => [right(a, 86, 90, 82, -35, 40), right(b, 86, 90, 82, 0, 90), right(c, 86, 90, 82, 35, 140)]
       .map((circle, i) => ({ ...circle, dash: i })),
     // b внутри a, c отдельно
-    nestedPlusSeparate: (a, b, c) => [inside(a, 84, 90, 74, 84, 44), inside(b, 84, 110, 40, 84, 110), inside(c, 242, 90, 62, 242, 90)]
+    nestedPlusSeparate: (a, b, c) => [inside(a, 84, 90, 76, 84, 42), inside(b, 84, 114, 48, 84, 114), inside(c, 242, 90, 62, 242, 90)]
   };
 
   const set = (concepts, options) => ({ concepts, options });
@@ -58,7 +56,7 @@
       T.twoInside('Животные', 'Кошки', 'Млекопитающие')
     ]),
     people: set(['Писатели', 'Музыканты', 'Ученые'], [
-      T.oneInside('Писатели', 'Музыканты'),
+      T.nestedPlusSeparate('Писатели', 'Музыканты', 'Ученые'),
       T.crossPlusSeparate('Писатели', 'Музыканты', 'Ученые'),
       T.twoInside('Писатели', 'Музыканты', 'Ученые'),
       T.cross3('Писатели', 'Музыканты', 'Ученые')
