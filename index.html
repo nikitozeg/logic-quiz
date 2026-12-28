@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="10 вопросов на силлогизмы и диаграммы Эйлера - Венна с подсказками, пояснениями и общим рейтингом.">
+<title>Тест по логике и диаграммам Эйлера — Венна</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --border: #e2e8f0;
+    --success-bg: #dcfce7;
+    --success-border: #22c55e;
+    --success-text: #166534;
+    --error-bg: #fee2e2;
+    --error-border: #ef4444;
+    --error-text: #991b1b;
+    --hint-bg: #fef9c3;
+    --hint-text: #854d0e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px 16px;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--card);
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .progress-bar-wrap {
+    margin-top: 16px;
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .question-card {
+    background: var(--card);
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .q-num {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.9rem;
+  }
+  .q-topic {
+    font-size: 0.8rem;
+    background: #eff6ff;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 500;
+    white-space: pre-line;
+    margin-bottom: 16px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+  .option-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success-text);
+    font-weight: 600;
+  }
+  .option-btn.wrong {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
+  }
+  .actions-row {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .hint-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: inherit;
+  }
+  .hint-btn:hover {
+    color: var(--text);
+  }
+  .hint-box {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--hint-bg);
+    color: var(--hint-text);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .explanation.show-correct {
+    display: block;
+    background: var(--success-bg);
+    color: var(--success-text);
+  }
+  .explanation.show-wrong {
+    display: block;
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+  .result-panel {
+    background: var(--card);
+    padding: 28px 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    text-align: center;
+    margin-top: 24px;
+    display: none;
+  }
+  .score-big {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 8px 0;
+  }
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+  .btn-secondary:hover {
+    background: #cbd5e1;
+  }
+  [hidden] { display: none !important; }
+  .panel {
+    background: var(--card);
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .panel h2 { font-size: 1.2rem; margin-bottom: 8px; }
+  .start-form { display: flex; gap: 10px; margin: 8px 0 10px; flex-wrap: wrap; }
+  .start-form input {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+  }
+  .start-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .start-label { font-weight: 600; }
+  .my-place { margin-top: 14px; font-weight: 600; }
+  .link-btn {
+    background: none; border: none; color: var(--primary); cursor: pointer;
+    font: inherit; text-decoration: underline;
+  }
+  .board { margin-top: 18px; }
+  .board table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .board th {
+    text-align: left; color: var(--muted); font-weight: 500; font-size: 0.85rem;
+  }
+  .board th, .board td { padding: 9px 8px; border-bottom: 1px solid var(--border); }
+  .board td { font-variant-numeric: tabular-nums; }
+  .board td.name { overflow-wrap: anywhere; }
+  .board .num { text-align: right; white-space: nowrap; }
+  .board tr.me td { background: #eff6ff; font-weight: 600; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .toast.visible {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Тест: Логика и диаграммы Эйлера — Венна</h1>
+    <p class="subtitle">Проверьте навыки работы с силлогизмами и отношениями между множествами. Выбирайте один верный вариант в каждом вопросе.</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text">
+      <span id="answeredCount">Отвечено: 0 из 10</span>
+      <span id="scoreLive">Верно: 0</span>
+    </div>
+  </header>
+
+  <section class="panel" id="startPanel" hidden>
+    <form id="startForm">
+      <label class="start-label" for="playerName">Ваше имя или ник</label>
+      <div class="start-form">
+        <input id="playerName" name="nickname" maxlength="30" required autocomplete="nickname">
+        <button class="btn btn-primary" type="submit">Начать тест</button>
+      </div>
+    </form>
+    <p class="subtitle">Имя и результат увидят все в рейтинге. В зачёт идёт первая попытка; при равных баллах выше тот, кто ответил быстрее.</p>
+  </section>
+
+  <main id="quizContainer"></main>
+
+  <section class="result-panel" id="resultPanel">
+    <h2>Тест завершён!</h2>
+    <div class="score-big" id="finalScore">0 / 10</div>
+    <p id="resultMessage" class="subtitle"></p>
+    <p id="myPlace" class="my-place" role="status" hidden></p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="copyResult()">Скопировать результат</button>
+      <button class="btn btn-secondary" onclick="resetQuiz()">Пройти заново</button>
+    </div>
+  </section>
+
+  <section class="panel board" id="board" hidden>
+    <h2>Рейтинг</h2>
+    <p class="subtitle" id="boardStatus" role="status">Загрузка…</p>
+    <table id="boardTable" hidden>
+      <thead><tr><th>Место</th><th>Имя</th><th class="num">Верно</th><th class="num">Время</th></tr></thead>
+      <tbody id="boardBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<div class="toast" id="toast">Результат скопирован в буфер обмена!</div>
+
+<script src="config.js"></script>
+<script>
+const quizData = [{"topic": "Формальная логика / Силлогизмы", "text": "Утверждение: Все розы — цветы. Некоторые цветы быстро вянут.\n\nВыводы:\n1. Все розы быстро вянут.\n2. Некоторые быстро вянущие растения — розы.", "options": ["Следуют оба вывода", "Следует только 1-ый вывод", "Следует только 2-ой вывод", "Ни 1-ый, ни 2-ой вывод не следуют"], "correct": 3, "explanation": "Из посылок не следует ни то, что все розы вянут быстро, ни то, что среди быстро вянущих растений обязательно есть розы.", "hint": "Попробуйте представить круги Эйлера: множество роз находится внутри множества цветов, но пересечение «быстро вянущих» с розами в посылках напрямую не гарантировано."}, {"topic": "Формальная логика / Силлогизмы", "text": "Утверждение: Все инженеры имеют высшее образование. Ни один человек с высшим образованием не является невеждой.\n\nВыводы:\n1. Ни один инженер не является невеждой.\n2. Некоторые невежды имеют высшее образование.", "options": ["Следует только 1-ый вывод", "Ни 1-ый, ни 2-ой вывод не следуют", "Следуют оба вывода", "Следует только 2-ой вывод"], "correct": 0, "explanation": "Поскольку инженеры полностью входят в группу людей с высшим образованием, а эта группа не пересекается с невеждами, инженеры также не могут быть невеждами.", "hint": "Проследите цепочку включения: если А входит в Б, а Б полностью исключает В, то каково отношение А и В?"}, {"topic": "Формальная логика / Силлогизмы", "text": "Утверждение: Все книги содержат информацию. Некоторые книги написаны на английском языке.\n\nВыводы:\n1. Всё, что содержит информацию, написано на английском языке.\n2. Некоторые источники информации написаны на английском языке.", "options": ["Ни 1-ый, ни 2-ой вывод не следуют", "Следует только 2-ой вывод", "Следует только 1-ый вывод", "Следуют оба вывода"], "correct": 1, "explanation": "Так как книги содержат информацию (являются источниками информации), а некоторые из них на английском, то и некоторые источники информации написаны на английском.", "hint": "Вспомните, что книги — это подмножество источников информации. Если часть подмножества обладает каким-то признаком, то им обладает и часть большего множества."}, {"topic": "Формальная логика / Силлогизмы", "text": "Утверждение: Все художники — творческие люди. Все творческие люди имеют богатое воображение.\n\nВыводы:\n1. Все художники имеют богатое воображение.\n2. Все люди с богатым воображением — художники.", "options": ["Следует только 1-ый вывод", "Следует только 2-ой вывод", "Ни 1-ый, ни 2-ой вывод не следуют", "Следуют оба вывода"], "correct": 0, "explanation": "Транзитивность включения: если А входит в Б, а Б входит в С, то А входит в С. Обратная связь не гарантирована.", "hint": "Обратите внимание на последовательность вложений множеств друг в друга."}, {"topic": "Формальная логика / Силлогизмы", "text": "Утверждение: Все квадраты — прямоугольники. Некоторые прямоугольники — синие фигуры.\n\nВыводы:\n1. Некоторые квадраты — синие фигуры.\n2. Некоторые синие фигуры — прямоугольники.", "options": ["Следуют оба вывода", "Следует только 2-ой вывод", "Ни 1-ый, ни 2-ой вывод не следуют", "Следует только 1-ый вывод"], "correct": 1, "explanation": "Поскольку существует непустое пересечение прямоугольников и синих фигур, то среди синих фигур гарантированно есть прямоугольники.", "hint": "Помните, что частное утверждение о пересечении («некоторые А есть Б») симметрично: если некоторые прямоугольники синие, то некоторые синие фигуры — прямоугольники."}, {"topic": "Диаграммы Эйлера — Венна", "text": "Какая из схем лучше всего отражает взаимосвязь между понятиями: «Женщины», «Матери», «Инженеры»?", "options": ["Три полностью раздельных круга.", "Круг «Матери» полностью находится внутри круга «Женщины», а круг «Инженеры» пересекается с обоими.", "Три концентрических круга.", "Два пересекающихся круга и один отдельно."], "correct": 1, "explanation": "Все матери — женщины, но не все женщины — матери. Инженерами могут быть и мужчины, и женщины (включая матерей).", "hint": "Определите, какое из понятий полностью включает в себя другое, а какое может пересекаться с обоими независимо от пола."}, {"topic": "Диаграммы Эйлера — Венна", "text": "Какая из схем лучше всего отражает взаимосвязь между понятиями: «Животные», «Млекопитающие», «Кошки»?", "options": ["Круг «Кошки» пересекается с кругом «Животные», а круг «Млекопитающие» находится отдельно.", "Три попарно пересекающихся круга.", "Три концентрических круга, где самый маленький — «Кошки», средний — «Млекопитающие», большой — «Животные».", "Круги «Кошки» и «Млекопитающие» разделены, но оба внутри «Животных»."], "correct": 2, "explanation": "Каждая кошка — это млекопитающее, а каждое млекопитающее — это животное.", "hint": "Подумайте о классификации от частного к общему: все кошки принадлежат к классу млекопитающих, а те — к царству животных."}, {"topic": "Диаграммы Эйлера — Венна", "text": "Какая из схем лучше всего отражает взаимосвязь между понятиями: «Писатели», «Музыканты», «Ученые»?", "options": ["Один круг полностью внутри другого.", "Два круга пересекаются, третий полностью отделен.", "Круг «Писатели» окружает два других.", "Три круга попарно пересекаются друг с другом, образуя общую центральную область."], "correct": 3, "explanation": "Человек может быть одновременно писателем и музыкантом, ученым и писателем, или даже совмещать все три сферы.", "hint": "Может ли один человек заниматься одновременно двумя или всеми тремя видами деятельности?"}, {"topic": "Диаграммы Эйлера — Венна", "text": "Какая из схем лучше всего отражает взаимосвязь между понятиями: «Транспорт», «Автомобили», «Поезда»?", "options": ["Круги «Автомобили» и «Поезда» полностью разделены и оба находятся внутри круга «Транспорт».", "Круги «Автомобили» и «Поезда» пересекаются внутри круга «Транспорт».", "Три концентрических круга.", "Все три понятия полностью совпадают."], "correct": 0, "explanation": "И автомобили, и поезда — это виды транспорта, но сами по себе они не пересекаются друг с другом.", "hint": "Представьте категорию «Транспорт» как общее множество, а автомобили и поезда — как разные подтипы внутри неё. Пересекаются ли они?"}, {"topic": "Диаграммы Эйлера — Венна", "text": "Какая из схем лучше всего отражает взаимосвязь между понятиями: «Цветы», «Розы», «Неживые предметы»?", "options": ["Круг «Розы» внутри круга «Цветы», а круг «Неживые предметы» полностью отделен от них.", "Все три круга пересекаются между собой.", "Круг «Неживые предметы» содержит внутри себя и розы, и цветы.", "Три концентрических круга."], "correct": 0, "explanation": "Розы — это цветы (вложение), а неживые предметы не имеют пересечений ни с розами, ни с цветами.", "hint": "Разделите понятия на живую природу (розы как часть цветов) и полностью обособленную категорию неживых объектов."}];
+
+let answered = 0;
+let score = 0;
+let userAnswers = [];
+let startedAt = Date.now();
+let pendingResult = null;
+
+const config = window.QUIZ_CONFIG || {};
+const ratingOn = Boolean(config.supabaseUrl && config.supabaseKey);
+const $ = id => document.getElementById(id);
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* приватный режим */ } }
+};
+
+let playerId = store.get('quizPlayerId');
+if (!playerId) {
+  playerId = crypto.randomUUID();
+  store.set('quizPlayerId', playerId);
+}
+let playerName = store.get('quizPlayerName') || '';
+
+async function rpc(name, body) {
+  const res = await fetch(`${config.supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: config.supabaseKey },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+  return res.json();
+}
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor(sec / 60) % 60;
+  const s = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+function drawBoard(board) {
+  const rows = board.top.slice();
+  if (board.me && !rows.some(r => r.me)) rows.push({ ...board.me, me: true });
+  const body = $('boardBody');
+  body.replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    if (r.me) tr.className = 'me';
+    [[r.place, ''], [r.me ? `${r.name} (вы)` : r.name, 'name'],
+     [`${r.score} / ${quizData.length}`, 'num'], [formatTime(r.seconds), 'num']]
+      .forEach(([value, cls]) => {
+        const td = document.createElement('td');
+        td.className = cls;
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+    return tr;
+  }));
+  $('boardTable').hidden = rows.length === 0;
+  $('boardStatus').textContent = rows.length ? `Участников: ${board.total}` : 'Пока никто не прошёл тест. Будьте первым!';
+}
+
+async function loadBoard() {
+  try {
+    drawBoard(await rpc('quiz_leaderboard', { p_player: playerId }));
+  } catch (e) {
+    console.error(e);
+    $('boardStatus').textContent = 'Не удалось загрузить рейтинг. Обновите страницу чуть позже.';
+  }
+}
+
+async function submitResult() {
+  const place = $('myPlace');
+  const result = pendingResult;
+  place.hidden = false;
+  place.textContent = 'Сохраняем результат…';
+  try {
+    const { counted, board } = await rpc('quiz_submit', result);
+    if (result !== pendingResult) return;
+    place.textContent = `Ваше место: ${board.me.place} из ${board.total}`
+      + (counted ? '' : `. В рейтинге первая попытка: ${board.me.score} / ${quizData.length}`);
+    drawBoard(board);
+  } catch (e) {
+    console.error(e);
+    if (result !== pendingResult) return;
+    place.textContent = 'Не удалось сохранить результат. ';
+    const retry = document.createElement('button');
+    retry.className = 'link-btn';
+    retry.textContent = 'Повторить';
+    retry.onclick = submitResult;
+    place.appendChild(retry);
+  }
+}
+
+function showStart() {
+  $('startPanel').hidden = false;
+  $('quizContainer').hidden = true;
+  $('playerName').value = playerName;
+}
+
+function startQuiz(event) {
+  event.preventDefault();
+  const name = $('playerName').value.replace(/\s+/g, ' ').trim();
+  if (!name) {
+    $('playerName').value = '';
+    $('playerName').reportValidity();
+    return;
+  }
+  playerName = name;
+  store.set('quizPlayerName', name);
+  $('startPanel').hidden = true;
+  $('quizContainer').hidden = false;
+  startedAt = Date.now();
+  window.scrollTo({ top: 0 });
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  answered = 0;
+  score = 0;
+  userAnswers = [];
+  pendingResult = null;
+  startedAt = Date.now();
+  $('myPlace').hidden = true;
+  updateProgress();
+  document.getElementById('resultPanel').style.display = 'none';
+
+  quizData.forEach((q, qIdx) => {
+    const card = document.createElement('article');
+    card.className = 'question-card';
+    card.id = `q-card-${qIdx}`;
+
+    const optionsHtml = q.options.map((opt, oIdx) => `
+      <button class="option-btn" data-q="${qIdx}" data-o="${oIdx}" onclick="selectOption(${qIdx}, ${oIdx}, this)">
+        ${opt}
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Вопрос ${qIdx + 1} из ${quizData.length}</span>
+        <span class="q-topic">${q.topic}</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="options" id="options-${qIdx}">
+        ${optionsHtml}
+      </div>
+      <div class="actions-row">
+        <button class="hint-btn" onclick="toggleHint(${qIdx})">Показать подсказку</button>
+      </div>
+      <div class="hint-box" id="hint-${qIdx}">💡 ${q.hint}</div>
+      <div class="explanation" id="exp-${qIdx}"></div>
+    `;
+    container.appendChild(card);
+  });
+  if (ratingOn) showStart();
+}
+
+function toggleHint(qIdx) {
+  const box = document.getElementById(`hint-${qIdx}`);
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+}
+
+function selectOption(qIdx, oIdx, btnEl) {
+  const q = quizData[qIdx];
+  const optsWrap = document.getElementById(`options-${qIdx}`);
+  const buttons = optsWrap.querySelectorAll('.option-btn');
+
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.correct) {
+      b.classList.add('correct');
+    }
+  });
+
+  const expBox = document.getElementById(`exp-${qIdx}`);
+  if (oIdx === q.correct) {
+    score++;
+    expBox.className = 'explanation show-correct';
+    expBox.innerHTML = `<strong>Верно!</strong> ${q.explanation}`;
+  } else {
+    btnEl.classList.add('wrong');
+    expBox.className = 'explanation show-wrong';
+    expBox.innerHTML = `<strong>Неверно.</strong> ${q.explanation}`;
+  }
+
+  userAnswers[qIdx] = oIdx;
+  answered++;
+  updateProgress();
+
+  if (answered === quizData.length) {
+    showFinalResult();
+  }
+}
+
+function updateProgress() {
+  const pct = (answered / quizData.length) * 100;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  document.getElementById('answeredCount').textContent = `Отвечено: ${answered} из ${quizData.length}`;
+  document.getElementById('scoreLive').textContent = `Верно: ${score}`;
+}
+
+function showFinalResult() {
+  const panel = document.getElementById('resultPanel');
+  document.getElementById('finalScore').textContent = `${score} / ${quizData.length}`;
+  let msg = '';
+  if (score === 10) msg = 'Безупречный результат! Вы отлично владеете формальной логикой.';
+  else if (score >= 7) msg = 'Отличный результат! Уверенное понимание силлогизмов и множеств.';
+  else if (score >= 4) msg = 'Хорошая попытка! Обратите внимание на пояснения к ошибкам.';
+  else msg = 'Попробуйте пройти тест ещё раз, используя подсказки с кругами Эйлера.';
+  document.getElementById('resultMessage').textContent = msg;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth' });
+  if (ratingOn) {
+    pendingResult = {
+      p_player: playerId,
+      p_name: playerName,
+      p_answers: userAnswers,
+      p_seconds: Math.max(1, Math.round((Date.now() - startedAt) / 1000))
+    };
+    submitResult();
+  }
+}
+
+function copyResult() {
+  const text = `Я прошёл(а) тест по логике и диаграммам Эйлера — Венна на ${score} из ${quizData.length}! ${location.origin}${location.pathname}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showToast);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 2500);
+}
+
+function resetQuiz() {
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('startForm').addEventListener('submit', startQuiz);
+renderQuiz();
+if (ratingOn) {
+  $('board').hidden = false;
+  loadBoard();
+}
+</script>
+</body>
+</html>
