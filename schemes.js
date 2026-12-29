@@ -1,43 +1,27 @@
 // Схемы к вопросам про диаграммы Эйлера - Венна. Поле 320 x 180.
-// Круг: имя, центр, радиус, место подписи; leader - выноска [от подписи, до края круга].
+// Имена понятий на схемах не выводятся: они задают цвет круга и нужны для проверки.
 (() => {
-  const edge = (x, y, r, deg) => [x + r * Math.cos(deg * Math.PI / 180), y + r * Math.sin(deg * Math.PI / 180)];
-  const inside = (name, x, y, r, lx, ly) => ({ name, x, y, r, label: { x: lx, y: ly, anchor: 'middle' } });
-  const above = (name, x, y, r, lx) => ({
-    name, x, y, r,
-    label: { x: lx, y: 30, anchor: 'middle' },
-    leader: [[lx, 38], [lx, y - Math.sqrt(r * r - (lx - x) ** 2)]]
-  });
-  const right = (name, x, y, r, deg, ly) => ({
-    name, x, y, r,
-    label: { x: 188, y: ly, anchor: 'start' },
-    leader: [[183, ly], edge(x, y, r, deg)]
-  });
+  const circle = (name, x, y, r) => ({ name, x, y, r });
 
   const T = {
     // три раздельных круга
-    separate: (a, b, c) => [inside(a, 54, 90, 44, 54, 90), inside(b, 160, 90, 44, 160, 90), inside(c, 266, 90, 44, 266, 90)],
+    separate: (a, b, c) => [circle(a, 54, 90, 44), circle(b, 160, 90, 44), circle(c, 266, 90, 44)],
     // b внутри a, c пересекается с обоими
-    nestedCross: (a, b, c) => [inside(a, 110, 92, 80, 110, 46), inside(b, 118, 112, 46, 109, 112), inside(c, 214, 104, 68, 236, 104)],
+    nestedCross: (a, b, c) => [circle(a, 114, 90, 80), circle(b, 122, 110, 46), circle(c, 218, 102, 68)],
     // три круга с общим центром, от большого к малому
-    concentric: (a, b, c) => [right(a, 86, 90, 82, -40, 30), right(b, 86, 90, 55, 0, 90), right(c, 86, 90, 28, 45, 150)],
+    concentric: (a, b, c) => [circle(a, 160, 90, 82), circle(b, 160, 90, 55), circle(c, 160, 90, 28)],
     // a и b пересекаются, c отдельно
-    crossPlusSeparate: (a, b, c) => [above(a, 64, 112, 50, 48), above(b, 134, 112, 50, 146), above(c, 252, 112, 44, 252)],
+    crossPlusSeparate: (a, b, c) => [circle(a, 69, 90, 50), circle(b, 139, 90, 50), circle(c, 257, 90, 44)],
     // три попарно пересекающихся круга с общей областью
-    cross3: (a, b, c) => [
-      { name: a, x: 112, y: 66, r: 50, label: { x: 72, y: 14, anchor: 'end' }, leader: [[76, 14], edge(112, 66, 50, -120)] },
-      { name: b, x: 172, y: 66, r: 50, label: { x: 212, y: 14, anchor: 'start' }, leader: [[208, 14], edge(172, 66, 50, -60)] },
-      { name: c, x: 142, y: 116, r: 50, label: { x: 195, y: 158, anchor: 'start' }, leader: [[191, 158], edge(142, 116, 50, 45)] }
-    ],
+    cross3: (a, b, c) => [circle(a, 130, 65, 50), circle(b, 190, 65, 50), circle(c, 160, 115, 50)],
     // b и c внутри a, между собой не пересекаются
-    twoInside: (a, b, c) => [right(a, 86, 90, 82, -45, 26), right(b, 86, 56, 30, 0, 72), right(c, 86, 124, 30, 0, 124)],
+    twoInside: (a, b, c) => [circle(a, 160, 90, 82), circle(b, 122, 90, 32), circle(c, 198, 90, 32)],
     // b и c внутри a и пересекаются
-    crossInside: (a, b, c) => [right(a, 86, 90, 82, -45, 26), right(b, 86, 66, 34, -20, 72), right(c, 86, 114, 34, 20, 124)],
+    crossInside: (a, b, c) => [circle(a, 160, 90, 82), circle(b, 138, 90, 36), circle(c, 182, 90, 36)],
     // все круги совпадают: цвета контура чередуются
-    same: (a, b, c) => [right(a, 86, 90, 82, -35, 40), right(b, 86, 90, 82, 0, 90), right(c, 86, 90, 82, 35, 140)]
-      .map((circle, i) => ({ ...circle, dash: i })),
+    same: (a, b, c) => [a, b, c].map((name, i) => ({ ...circle(name, 160, 90, 82), dash: i })),
     // b внутри a, c отдельно
-    nestedPlusSeparate: (a, b, c) => [inside(a, 84, 90, 76, 84, 42), inside(b, 84, 114, 48, 84, 114), inside(c, 242, 90, 62, 242, 90)]
+    nestedPlusSeparate: (a, b, c) => [circle(a, 88, 90, 76), circle(b, 88, 114, 48), circle(c, 246, 90, 62)]
   };
 
   const set = (concepts, options) => ({ concepts, options });
@@ -76,8 +60,6 @@
   };
 
   const COLORS = ['#2563eb', '#ea580c', '#a21caf'];
-  const n = v => Math.round(v * 10) / 10;
-
   window.schemeSvg = (scheme, concepts) => {
     const color = c => COLORS[concepts.indexOf(c.name)];
     const shapes = scheme.map(c => {
@@ -86,17 +68,6 @@
       const dash = c.dash === undefined ? '' : ` stroke-dasharray="${step} ${step * 2}" stroke-dashoffset="${-step * c.dash}"`;
       return `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${color(c)}" fill-opacity="0.13" stroke="${color(c)}" stroke-width="2"${dash}/>`;
     }).join('');
-    const leaders = scheme.filter(c => c.leader).map(c => {
-      const [[x1, y1], [x2, y2]] = c.leader;
-      return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${color(c)}" stroke-width="1.2"/>`
-        + `<circle cx="${n(x2)}" cy="${n(y2)}" r="3" fill="${color(c)}"/>`;
-    }).join('');
-    const labels = scheme.map(c => {
-      const lines = c.name.split(' ');
-      const first = c.label.y + 5 - (lines.length - 1) * 8;
-      return `<text text-anchor="${c.label.anchor}">` + lines.map((line, i) =>
-        `<tspan x="${c.label.x}" y="${first + i * 16}">${line}</tspan>`).join('') + '</text>';
-    }).join('');
-    return `<svg class="scheme" viewBox="0 0 320 180" aria-hidden="true">${shapes}${leaders}${labels}</svg>`;
+    return `<svg class="scheme" viewBox="0 0 320 180" aria-hidden="true">${shapes}</svg>`;
   };
 })();
