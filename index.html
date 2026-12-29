@@ -132,6 +132,11 @@
   .option-btn:disabled {
     cursor: default;
   }
+  .option-btn.selected {
+    background: #dbeafe;
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
   .option-btn.correct {
     background: var(--success-bg);
     border-color: var(--success-border);
@@ -147,10 +152,11 @@
   .with-schemes .option-btn { padding: 10px; }
   .with-schemes .option-btn.correct, .with-schemes .option-btn.wrong { border-width: 3px; padding: 8.5px; }
   .scheme { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; }
-  .correct .scheme, .wrong .scheme { background: transparent; }
+  .selected .scheme, .correct .scheme, .wrong .scheme { background: transparent; }
   @media (max-width: 560px) {
     .options.with-schemes { grid-template-columns: 1fr; }
   }
+  .finish-row { text-align: center; margin: 24px 0; }
   .actions-row {
     margin-top: 12px;
     display: flex;
@@ -302,13 +308,13 @@
 <div class="container">
   <header>
     <h1>Тест: Логика и диаграммы Эйлера — Венна</h1>
-    <p class="subtitle">Проверьте навыки работы с силлогизмами и отношениями между множествами. Выбирайте один верный вариант в каждом вопросе.</p>
+    <p class="subtitle">Проверьте навыки работы с силлогизмами и отношениями между множествами. Выбирайте один верный вариант в каждом вопросе. Правильные ответы откроются в конце.</p>
     <div class="progress-bar-wrap">
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="progress-text">
       <span id="answeredCount">Отвечено: 0 из 10</span>
-      <span id="scoreLive">Верно: 0</span>
+      <span id="scoreLive" hidden></span>
     </div>
   </header>
 
@@ -332,6 +338,7 @@
     <p id="myPlace" class="my-place" role="status" hidden></p>
     <div class="btn-group">
       <button class="btn btn-primary" onclick="copyResult()">Скопировать результат</button>
+      <button class="btn btn-secondary" onclick="showAnswers()">Посмотреть ответы</button>
       <button class="btn btn-secondary" onclick="resetQuiz()">Пройти заново</button>
     </div>
   </section>
@@ -346,7 +353,7 @@
   </section>
 </div>
 
-<div class="toast" id="toast">Результат скопирован в буфер обмена!</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script src="schemes.js"></script>
@@ -477,6 +484,7 @@ function renderQuiz() {
   pendingResult = null;
   startedAt = Date.now();
   $('myPlace').hidden = true;
+  $('scoreLive').hidden = true;
   updateProgress();
   document.getElementById('resultPanel').style.display = 'none';
 
@@ -487,7 +495,7 @@ function renderQuiz() {
 
     const schemes = window.QUIZ_SCHEMES && window.QUIZ_SCHEMES[q.schemes];
     const optionsHtml = q.options.map((opt, oIdx) => `
-      <button class="option-btn" data-q="${qIdx}" data-o="${oIdx}" onclick="selectOption(${qIdx}, ${oIdx}, this)"${schemes ? ` aria-label="${opt}"` : ''}>
+      <button class="option-btn" data-q="${qIdx}" data-o="${oIdx}" onclick="selectOption(${qIdx}, ${oIdx})" aria-pressed="false"${schemes ? ` aria-label="${opt}"` : ''}>
         ${schemes ? window.schemeSvg(schemes.options[oIdx], schemes.concepts) : opt}
       </button>
     `).join('');
@@ -509,6 +517,12 @@ function renderQuiz() {
     `;
     container.appendChild(card);
   });
+
+  const finish = document.createElement('div');
+  finish.className = 'finish-row';
+  finish.id = 'finishRow';
+  finish.innerHTML = '<button class="btn btn-primary" onclick="finishQuiz()">Завершить тест</button>';
+  container.appendChild(finish);
   if (ratingOn) showStart();
 }
 
@@ -517,43 +531,53 @@ function toggleHint(qIdx) {
   box.style.display = box.style.display === 'block' ? 'none' : 'block';
 }
 
-function selectOption(qIdx, oIdx, btnEl) {
-  const q = quizData[qIdx];
-  const optsWrap = document.getElementById(`options-${qIdx}`);
-  const buttons = optsWrap.querySelectorAll('.option-btn');
-
-  buttons.forEach((b, idx) => {
-    b.disabled = true;
-    if (idx === q.correct) {
-      b.classList.add('correct');
-    }
-  });
-
-  const expBox = document.getElementById(`exp-${qIdx}`);
-  if (oIdx === q.correct) {
-    score++;
-    expBox.className = 'explanation show-correct';
-    expBox.innerHTML = `<strong>Верно!</strong> ${q.explanation}`;
-  } else {
-    btnEl.classList.add('wrong');
-    expBox.className = 'explanation show-wrong';
-    expBox.innerHTML = `<strong>Неверно.</strong> ${q.explanation}`;
-  }
-
+function selectOption(qIdx, oIdx) {
   userAnswers[qIdx] = oIdx;
-  answered++;
+  document.querySelectorAll(`#options-${qIdx} .option-btn`).forEach((b, idx) => {
+    b.classList.toggle('selected', idx === oIdx);
+    b.setAttribute('aria-pressed', idx === oIdx);
+  });
+  answered = quizData.filter((_, i) => userAnswers[i] !== undefined).length;
   updateProgress();
+}
 
-  if (answered === quizData.length) {
-    showFinalResult();
+function finishQuiz() {
+  const missing = quizData.findIndex((_, i) => userAnswers[i] === undefined);
+  if (missing !== -1) {
+    showToast(`Осталось вопросов без ответа: ${quizData.length - answered}`);
+    $(`q-card-${missing}`).scrollIntoView({ behavior: 'smooth' });
+    return;
   }
+  $('finishRow').hidden = true;
+  score = quizData.filter((q, i) => userAnswers[i] === q.correct).length;
+  quizData.forEach(revealAnswer);
+  $('scoreLive').textContent = `Верно: ${score}`;
+  $('scoreLive').hidden = false;
+  showFinalResult();
+}
+
+function revealAnswer(q, qIdx) {
+  const chosen = userAnswers[qIdx];
+  document.querySelectorAll(`#options-${qIdx} .option-btn`).forEach((b, idx) => {
+    b.disabled = true;
+    b.classList.remove('selected');
+    b.classList.toggle('correct', idx === q.correct);
+    b.classList.toggle('wrong', idx === chosen && chosen !== q.correct);
+  });
+  const right = chosen === q.correct;
+  const expBox = $(`exp-${qIdx}`);
+  expBox.className = `explanation ${right ? 'show-correct' : 'show-wrong'}`;
+  expBox.innerHTML = `<strong>${right ? 'Верно!' : 'Неверно.'}</strong> ${q.explanation}`;
+}
+
+function showAnswers() {
+  $('q-card-0').scrollIntoView({ behavior: 'smooth' });
 }
 
 function updateProgress() {
   const pct = (answered / quizData.length) * 100;
   document.getElementById('progressBar').style.width = `${pct}%`;
   document.getElementById('answeredCount').textContent = `Отвечено: ${answered} из ${quizData.length}`;
-  document.getElementById('scoreLive').textContent = `Верно: ${score}`;
 }
 
 function showFinalResult() {
@@ -581,7 +605,7 @@ function showFinalResult() {
 function copyResult() {
   const text = `Я прошёл(а) тест по логике и диаграммам Эйлера — Венна на ${score} из ${quizData.length}! ${location.origin}${location.pathname}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(showToast);
+    navigator.clipboard.writeText(text).then(() => showToast('Результат скопирован в буфер обмена!'));
   } else {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -589,12 +613,13 @@ function copyResult() {
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    showToast();
+    showToast('Результат скопирован в буфер обмена!');
   }
 }
 
-function showToast() {
+function showToast(message) {
   const t = document.getElementById('toast');
+  t.textContent = message;
   t.classList.add('visible');
   setTimeout(() => t.classList.remove('visible'), 2500);
 }
